@@ -587,7 +587,11 @@ jobs:
         # smoke environment — same pattern the product repo uses for
         # its own musl execution (node actions stay on the host; the
         # container is entered via docker run only, and its root-owned
-        # outputs are chowned back so later host steps can write).
+        # outputs are chowned back so later host steps can write). The
+        # container's libstdc++/libgcc apks are also the SOURCE of the
+        # C++ runtime closure tools/build stages into the image (the
+        # pair must answer on a library-free musl host — tebako#1169);
+        # patchelf sets the rpaths the driver's closure walk reads.
         run: |
           case "${{ matrix.platform.triplet }}" in
             *-windows-ucrt)
@@ -611,7 +615,7 @@ jobs:
                 -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
                 --env-file "$env_file" \
                 alpine:3.21 sh -c \
-                'apk add --no-cache bash curl tar coreutils findutils file gawk grep sed libstdc++ libgcc >/dev/null && exec bash tools/build'
+                'apk add --no-cache bash curl tar coreutils findutils file gawk grep sed libstdc++ libgcc patchelf >/dev/null && exec bash tools/build'
               sudo chown -R "$(id -u):$(id -g)" out .packager
               ;;
             *)
