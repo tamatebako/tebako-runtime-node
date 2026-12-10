@@ -297,6 +297,26 @@ else
   [ -x "$STAGED_INTERPRETER" ] || { echo "no executable $INTERPRETER in the staged tree"; exit 1; }
 fi
 
+# tebako#1117's named guard (macOS legs): the interpreter is the dyld
+# insertion target — its UPSTREAM signature must carry
+# com.apple.security.cs.allow-dyld-environment-variables, or macOS 14
+# strips DYLD_INSERT_LIBRARIES at exec and the runtime boots shimless
+# (tebako-runtime-r#5's class). Assert at staging: an upstream signing
+# change fails HERE, loudly, never at a user's first dispatch. (The
+# grep names the key, not <true/> — macOS 15 emits the embedded plist
+# single-line.)
+case "$TRIPLET" in
+  *-macos)
+    step "assert the interpreter's signature carries the dyld grant (tebako#1117)"
+    if codesign -d --entitlements - "$STAGED_INTERPRETER" 2>/dev/null | grep -q "allow-dyld-environment-variables"; then
+      echo "the interpreter's signature carries the dyld grant"
+    else
+      echo "::error::the staged interpreter ($STAGED_INTERPRETER) lacks com.apple.security.cs.allow-dyld-environment-variables — macOS 14 strips DYLD_INSERT_LIBRARIES at exec and this runtime would boot shimless (tebako-runtime-r#5's class). Upstream changed its signing; do not publish this pair."
+      exit 1
+    fi
+    ;;
+esac
+
 # Symlinks are IMAGE CONTENT again (tebako 2.8.60, spec 11 §9): the
 # reader carries the three link verbs (lstat reports the entry, readlink
 # returns the target, stat/open follow through the mount router), so the
