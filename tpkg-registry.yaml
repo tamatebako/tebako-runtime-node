@@ -346,5 +346,58 @@ payloads:
           sha256: e0d9f91737dd06b3c9a89b70ca4cc15f60e792aaed8a7d5f61f6f709b23df1ac
     release:
       ref: tfs:github:tamatebako/tebako-runtime-node:v2.8.75
+  - version: 24.22.3-2.8.102
+    implementation: node
+    platforms:
+      aarch64-linux-gnu:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-linux-gnu-arm64.tfs
+        sha256: 56b93f797e5d6a6c61367e866bac00a31d4551336261c89ad5798532f4fb57c4
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-linux-gnu-arm64.tfs.blksum.json
+          sha256: 837552f646a151b062a06f04f3884cbf7e333307b533a6c3a246b97179940f49
+      aarch64-linux-musl:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-linux-musl-arm64.tfs
+        sha256: 7d5d85e79746f39539bd5aa67db3c0cf86da8358eabee4a7a0da8dc51a8ff161
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-linux-musl-arm64.tfs.blksum.json
+          sha256: 4c4525d3fbca6f0a13b8e33aaacb9ad1b4f4d22f7a558ac17d1b8c7f00385c00
+      aarch64-macos:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-macos-arm64.tfs
+        sha256: d01b1de9bbdaed19bd94a1c530ff08a0f3368501679bf1b0540f07d14b6011fa
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-macos-arm64.tfs.blksum.json
+          sha256: 6a129e2d2f62d2785f9aaa0a9f357f10185cce80ad9971d9d1933b82f5345c9c
+      aarch64-windows-ucrt:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-windows-ucrt-arm64.tfs
+        sha256: 0def41a60f79692919f0cc32cdd1cf738ef2cd3c3d22a967ed6395d90ff99a37
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-windows-ucrt-arm64.tfs.blksum.json
+          sha256: 68b9984460315fc7aa58a4d02452f462781283d92c8f59162d2361e81585310b
+      x86_64-linux-gnu:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-linux-gnu-x86_64.tfs
+        sha256: e144cea68eef3e25e98d180d69179e397377da469f6397ca9d79cd8f6003bd0e
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-linux-gnu-x86_64.tfs.blksum.json
+          sha256: ec545ec194baeda93a2cc655b7578aa680cbc7c39fa430f1129fa697aef80886
+      x86_64-linux-musl:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-linux-musl-x86_64.tfs
+        sha256: 32ac23576570d8059f798471533f5377a5cca733aa6c52790938a25a60c6ede6
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-linux-musl-x86_64.tfs.blksum.json
+          sha256: b31146d23063745575471a807dbea1ae4194d17dbeca3929274fc6476c6b4d16
+      x86_64-macos:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-macos-x86_64.tfs
+        sha256: 485c67c3758e2e9be21b173b76211c54efc6cf67c9d6a1da5c12900f3ddd4d9c
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-macos-x86_64.tfs.blksum.json
+          sha256: 0d7e90e9213c487b82bd3493020b4f0b654243c14ac34f58c51166fae543f751
+      x86_64-windows-ucrt:
+        artifact: tebako-runtime-2.8.102-node-24.22.3-windows-ucrt64.tfs
+        sha256: b14341d06bc7b3ead746663bcc4eeed9efcc3b5a85a8b5cbc9eeebe50fb519f0
+        blksum:
+          filename: tebako-runtime-2.8.102-node-24.22.3-windows-ucrt64.tfs.blksum.json
+          sha256: 474666ac31fa9ee94a0f6ad02d020ddd72c4b9b47fed785a0cd49723eded8708
+    release:
+      ref: tfs:github:tamatebako/tebako-runtime-node:v2.8.102
   engine: node
-  default: 24.22.2-2.8.75
+  default: 24.22.3-2.8.102
