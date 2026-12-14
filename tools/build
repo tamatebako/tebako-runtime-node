@@ -275,7 +275,10 @@ mkdir -p "$WORK" "$OUT"
 step "fetch + sha256-verify $IMPLEMENTATION $VERSION ($TRIPLET)"
 ARCHIVE="$WORK/node-dist$EXT"
 if [ ! -f "$ARCHIVE" ]; then
-  curl -sL --fail -o "$ARCHIVE" "$URL"
+  # The ONE fetch helper: a fresh release's CDN 403/404 is propagation
+  # (read-after-write), retried against a ~10-minute budget — the
+  # sha256_check below stays the fail-closed anchor on the body.
+  "$FEEDSTOCK/tools/fetch_release_asset" "$URL" "$ARCHIVE"
 fi
 sha256_check "$SHA256" "$ARCHIVE"
 
