@@ -88,6 +88,14 @@ the wrapper's own profile under this shape.
 
 ## Release shape
 
+Release tags follow spec 13 §4a: `v<tebako-line>` for the line's first
+release, or `v<tebako-line>-<N>` (`N` digits ≥ 2) for a later release on
+the same line — the tag IS the tebako line the pair builds against, and
+the serial rides the tag only (never the pin, asset stem, or store id).
+A release-monitor bump merged to main mints the next tag on its line
+(tag-on-merge) and publishes through the tag-push build; a tools-pin
+roll changes the line's tooling and mints no tag.
+
 On a tag, each build leg **publishes and signs in-leg**: the leg that
 built a pair uploads only the write-once names it owns (the wrapper exe,
 the `.tfs` env image, both `.sha256` sidecars, the
