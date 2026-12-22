@@ -53,8 +53,10 @@ RUNTIME_REPO = "tamatebako/tebako-runtime-node" unless defined?(RUNTIME_REPO)
 # tebako-runtime-ruby#161's), keeping the RUBY/PYTHON factories'
 # composite version keys:
 #
-# One payload entry per flavor (the spec 28 §8 implementation axis):
-# `node` for the default flavor (official), `node-<implementation>`
+# One payload entry per implementation (the spec 28 §8 axis): `node`
+# for the official Node.js distribution (both LTS-line flavors —
+# official and official26 — carry implementation `node` and merge into
+# this one payload's composite version lines), `node-<implementation>`
 # otherwise (a future distribution variant slots in without a
 # recipe-shape change). One version line per node the release built,
 # keyed `<node>-<tebako>` composite (the collision-free key: one node
@@ -73,9 +75,9 @@ RUNTIME_REPO = "tamatebako/tebako-runtime-node" unless defined?(RUNTIME_REPO)
 class RegistryUpdate # rubocop:disable Metrics/ClassLength
   class RegistryUpdateError < StandardError; end
 
-  # The default flavor (the recipe's documented rule: "official is the
-  # default (and only) flavor") keeps the bare payload name; every other
-  # flavor's payload is suffixed with its implementation.
+  # The default implementation (`node`, the recipe's official
+  # distribution — both LTS-line flavors) keeps the bare payload name;
+  # every other implementation's payload is suffixed with its value.
   DEFAULT_IMPLEMENTATION = "node"
   PAYLOAD_PREFIX = "node"
   ENGINE = "node"

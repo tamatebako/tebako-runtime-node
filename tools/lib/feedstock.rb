@@ -188,25 +188,49 @@ module Feedstock
           "the release tools read the leg set from it"
   end
   # The node release monitor (propose-bump shape): checks nodejs.org for
-  # a newer release on the pinned major line and rewrites Tebakofile's
-  # flavor sources to it with fresh SHASUMS256.txt digests — official
-  # dists plus the unofficial-builds musl legs. Never crosses major
-  # lines (the line pin is an owner decision), never writes a partial
-  # file (every new digest resolves before the first byte moves), and
-  # the version anchor is url-derived (`node-v<ver>-…`), never a bare
-  # `version:` key — the Tebakofile's tools pins carry their own
-  # version: keys and must never be caught by a bump.
+  # a newer release on EACH flavor's pinned major line and rewrites that
+  # flavor's sources to it with fresh SHASUMS256.txt digests — official
+  # dists plus the unofficial-builds musl legs. Each flavor (official =
+  # v24 LTS, official26 = v26 LTS) is monitored independently; a bump
+  # never crosses its flavor's major line (the line pin is an owner
+  # decision), never writes a partial file (every new digest resolves
+  # before the first byte moves), and the version anchor is url-derived
+  # (`node-v<ver>-…`), never a bare `version:` key — the Tebakofile's
+  # tools pins carry their own version: keys and must never be caught by
+  # a bump.
   module ReleaseMonitor
     OFFICIAL_DIST = "https://nodejs.org/dist"
     UNOFFICIAL_DIST = "https://unofficial-builds.nodejs.org/download/release"
 
     module_function
 
+    FlavorBlock = Struct.new(:name, :first, :last)
+
     def check_and_bump(recipe_path = File.join(REPO_ROOT, RECIPE_BASENAME))
       body = File.read(recipe_path)
-      current = current_version(body)
+      lines = body.lines
+      blocks = flavor_blocks(lines)
+      if blocks.empty?
+        raise FeedstockError,
+              "NAMED FAILURE: #{recipe_path} carries no flavors: blocks — not a runtime recipe"
+      end
+
+      results = blocks.map do |block|
+        section = lines[block.first...block.last].join
+        bump_flavor(block.name, section, lines, block)
+      end
+      File.write(recipe_path, lines.join) if results.any? { |r| r["action"] == "bump" }
+      aggregate(results)
+    end
+
+    # One flavor's propose-bump walk: the pinned major line is read from
+    # this flavor block's own url anchor and never crossed. On a bump
+    # the block's lines are replaced in place (the rewrite changes no
+    # line counts, so the other blocks' ranges stay valid).
+    def bump_flavor(name, section, lines, block)
+      current = current_version(section)
       candidates = newer_on_line(current)
-      return { action: "current", current: current } if candidates.empty?
+      return { "flavor" => name, "action" => "current", "current" => current } if candidates.empty?
 
       # Walk the line newest-first and take the newest release BOTH dists
       # can serve in full. A candidate whose SHASUMS 404s, or whose
@@ -221,16 +245,80 @@ module Feedstock
           held << { "candidate" => candidate, "missing" => [e.message] }
           next
         end
-        missing = uncovered(body, current, candidate, digests)
+        missing = uncovered(section, current, candidate, digests)
         unless missing.empty?
           held << { "candidate" => candidate, "missing" => missing }
           next
         end
-        updated, touched = rewrite(body, current, candidate, digests)
-        File.write(recipe_path, updated)
-        return { action: "bump", current: current, candidate: candidate, sources: touched }
+        updated, touched = rewrite(section, current, candidate, digests)
+        lines[block.first...block.last] = updated.lines
+        return { "flavor" => name, "action" => "bump", "current" => current,
+                 "candidate" => candidate, "sources" => touched }
       end
-      { action: "hold", current: current, newest: candidates.first, held: held }
+      { "flavor" => name, "action" => "hold", "current" => current,
+        "newest" => candidates.first, "held" => held }
+    end
+
+    # Every flavors:<name> block's line range (the block starts at its
+    # two-space key and ends before the next two-space key or the next
+    # top-level key). Digit-bearing flavor names (official26) are valid
+    # flavor keys.
+    def flavor_blocks(lines)
+      start = lines.index { |line| line.match?(/\Aflavors:\s*(?:#.*)?\z/) }
+      return [] unless start
+
+      blocks = []
+      current = nil
+      (start + 1...lines.length).each do |index|
+        line = lines[index]
+        if line.match?(/\A[^\s#]/)
+          current.last = index if current
+          current = nil
+          break
+        end
+        name = line[/\A  ([A-Za-z0-9_]+):(?:\s*(?:#.*)?)?\z/, 1]
+        next unless name
+
+        current.last = index if current
+        current = FlavorBlock.new(name, index, nil)
+        blocks << current
+      end
+      current.last = lines.length if current
+      blocks
+    end
+
+    def aggregate(results)
+      bumps = results.select { |r| r["action"] == "bump" }
+      unless bumps.empty?
+        return {
+          action: "bump",
+          current: bumps.map { |b| b["current"] }.join(", "),
+          candidate: bumps.map { |b| b["candidate"] }.join(", "),
+          sources: bumps.sum { |b| b["sources"] },
+          bumps: bumps,
+          flavors: results
+        }
+      end
+
+      holds = results.select { |r| r["action"] == "hold" }
+      unless holds.empty?
+        held = holds.flat_map do |hold|
+          hold["held"].map { |entry| entry.merge("flavor" => hold["flavor"]) }
+        end
+        return {
+          action: "hold",
+          current: results.map { |r| r["current"] }.join(", "),
+          newest: holds.map { |h| h["newest"] }.join(", "),
+          held: held,
+          flavors: results
+        }
+      end
+
+      {
+        action: "current",
+        current: results.map { |r| r["current"] }.join(", "),
+        flavors: results
+      }
     end
 
     # Every source asset the recipe names, version-substituted to the

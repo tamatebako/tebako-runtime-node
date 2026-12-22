@@ -27,8 +27,9 @@
 # consumer-side from the shards + the asset listing).
 #
 # Inputs (env; the workflow's matrix exports the per-leg values):
-#   FLAVOR         the recipe's flavor key (spec 28 §8's implementation
-#                  axis — official is the only flavor today) (default: official)
+#   FLAVOR         the recipe's flavor key (spec 28 §8's axis — official
+#                  is the v24 LTS line, official26 the v26 LTS line)
+#                  (default: official)
 #   TRIPLET        spec 03 triplet        (default: aarch64-macos)
 #   ASSET_PLATFORM release-asset name form (default: macos-arm64)
 #   EXE_SUFFIX     payload exe suffix     (default: empty; .exe on windows)
@@ -80,7 +81,7 @@ _flavor_scope='
   /^flavors:/ { infl = 1; next }
   /^[a-z_]+:/ { infl = 0 }
   infl && index($0, "  " flavor ":") == 1 { inf = 1; next }
-  infl && inf && /^  [a-z_]+:/ { inf = 0 }
+  infl && inf && /^  [a-z0-9_]+:/ { inf = 0 }
   !(infl && inf) { next }
 '
 recipe_flavor_value() {
