@@ -1,8 +1,9 @@
 name: build-payload
 # node feedstock: fetch → stage → image → smoke → (on tags) publish +
 # sign IN-LEG. One mechanical leg per (flavor × platform) — flavors are
-# the spec 28 §8 implementation axis (official is the only flavor
-# today), platforms aarch64-macos + x86_64-macos + x86_64-linux-gnu +
+# the spec 28 §8 axis (official is the v24 LTS line, official26 the v26
+# LTS line; both are the official Node.js distribution), platforms
+# aarch64-macos + x86_64-macos + x86_64-linux-gnu +
 # aarch64-linux-gnu + x86_64-linux-musl + aarch64-linux-musl +
 # x86_64-windows-ucrt + aarch64-windows-ucrt.
 #
@@ -138,14 +139,14 @@ jobs:
       matrix:
         # Identity only (which leg, which runner, which archiver, which
         # msys2 environment, which flavor). All versions/digests flow from
-        # Tebakofile via tools/pins.rb. flavor is the spec 28 §8
-        # implementation axis — official (the official Node.js
-        # distribution) is the only flavor today; a future variant slots
-        # in beside it. The leg set here is the SSOT the release tools
+        # Tebakofile via tools/pins.rb. flavor is the spec 28 §8 axis —
+        # official is the v24 LTS line and official26 the v26 LTS line
+        # (both the official Node.js distribution, distinct language
+        # lines). The leg set here is the SSOT the release tools
         # (tools/audit_release.rb, tools/registry_update.rb via
         # tools/lib/feedstock.rb) read the (flavor × platform) shape
         # from.
-        flavor: [official]
+        flavor: [official, official26]
         platform:
           - triplet: aarch64-macos
             asset_platform: macos-arm64

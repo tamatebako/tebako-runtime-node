@@ -6,11 +6,18 @@ tebako-owned wrapper exe (`tebako-runtime-launcher`, the process entry
 point) plus the env image (`.tfs`, mounted — never extracted).
 
 - **kind:** runtime (`engine: node`, `implementation: node`)
-- **upstream:** Node.js 24.21.0 (LTS Krypton) from nodejs.org, repacked —
-  no compilation. The linux-musl legs come from
-  unofficial-builds.nodejs.org (the docker-node provenance; nodejs.org
-  ships no musl build) and carry that origin in their manifest's
-  provenance keys — resolution picks them by triplet, never by selector.
+- **upstream:** Node.js from nodejs.org, repacked — no compilation. Two
+  LTS language lines ship as flavors of the one official distribution:
+  `official` pins the v24 line (24.24.0, LTS Krypton) and `official26`
+  the v26 line (26.15.1, LTS Lithium). Both carry
+  `implementation: node`; the release-tag mapping distinguishes them by
+  `language_version` (24 vs 26). The v26 dist drops the `corepack` shim
+  that the v24 flavor still declares (`entrypoints` is per-flavor: the
+  v26 surface is `node`, `npm`, `npx`). The linux-musl legs of both lines come
+  from unofficial-builds.nodejs.org (the docker-node provenance;
+  nodejs.org ships no musl build for the pinned assets) and carry that
+  origin in their manifest's provenance keys — resolution picks them by
+  triplet, never by selector.
 - **artifacts:** `tebako-runtime-<tebako-line>-<implementation>-<version>-<platform>[.exe]`
   + `.tfs` + `.sha256` sidecars + `<stem>.manifest.json` release shards
   (+ a detached `.asc` per served name on signing-enabled lines), and
@@ -24,9 +31,10 @@ The artifact name carries the distribution segment
 ([tebako#716](https://github.com/tamatebako/tebako/issues/716)): new
 publishes spell
 `tebako-runtime-<tebako-line>-<implementation>-<version>-<platform>`,
-where `<implementation>` is the flavor's identity (`node` today — the
-recipe ships one flavor; a future distribution variant slots its own
-segment in through its flavor block). Releases already published keep
+where `<implementation>` is the distribution identity (`node` for both
+LTS-line flavors; the version in the stem separates the lines, and a
+future distribution variant slots its own segment in through its flavor
+block). Releases already published keep
 the segment-less spelling
 (`tebako-runtime-<tebako-line>-<version>-<platform>`) forever: they are
 immutable and sha256-pinned in this registry, and re-running an old tag
@@ -37,10 +45,14 @@ spellings.
 Consumers' app payloads declare
 `runtime_requirement: {engine: node, constraint: ">= 24"}` on their
 entrypoints; the dispatcher resolves the newest compatible cached
-runtime (or downloads + verifies it from this repo's release index).
-Payloads with native addons (`.node` binaries) pin the ABI line instead
-— `~> 137` on the v24 line (`NODE_MODULE_VERSION`; `~> 127` on v22) —
-so a wrong-line resolution is a named error, never a segfault.
+runtime (or downloads + verifies it from this repo's release index) —
+the v26 line (`26.15.1`) satisfies `>= 24`, while `>= 24, < 26` stays
+on the v24 line. Payloads with native addons (`.node` binaries) pin the
+ABI line instead — `~> 137` on the v24 line (`NODE_MODULE_VERSION`
+137) and `~> 147` on the v26 line (`NODE_MODULE_VERSION` 147; `~> 127`
+on v22) — so a wrong-line resolution is a named error, never a
+segfault. Keeping both lines in every release preserves existing v24
+consumers while adding the newest LTS line.
 
 > The dispatch surface for a runtime's OWN entries
 > (`tebako run node:node`, shimmed `node`) is PLANNED product-side.

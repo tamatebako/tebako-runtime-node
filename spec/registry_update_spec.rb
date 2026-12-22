@@ -156,6 +156,16 @@ RSpec.describe RegistryUpdate do
     expect(payload["default"]).to eq("24.21.0-9.9.9")
   end
 
+  it "merges both LTS-line flavors' shards into the one node payload's composite versions" do
+    shards = shards_of({ implementation: "node", node: "24.24.0", platform: "macos-arm64" },
+                       { implementation: "node", node: "26.15.1", platform: "macos-arm64" })
+    doc = YAML.safe_load(render(shards))
+    payload = payload_named(doc, "node")
+    expect(payload["versions"].map { |v| v["version"] }).to eq(["24.24.0-9.9.9", "26.15.1-9.9.9"])
+    expect(payload["versions"].map { |v| v["implementation"] }).to eq(%w[node node])
+    expect(payload["default"]).to eq("26.15.1-9.9.9")
+  end
+
   it "mirrors the shard's image.blksum pin into the platform row (spec 39 §3)" do
     stem = "tebako-runtime-9.9.9-24.21.0-macos-arm64"
     blk_sha = Digest::SHA256.hexdigest("BYTES-#{stem}.tfs.blksum.json")

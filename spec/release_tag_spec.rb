@@ -46,6 +46,26 @@ RSpec.describe ReleaseTag do
     expect(described_class.next_tag("2.8.103", %w[v2.8.103 v2.8.103-2])).to eq("v2.8.103-3")
   end
 
+  it "maps both LTS-line flavors of the one official distribution on the shared line" do
+    two_line = Marshal.load(Marshal.dump(RELEASE_TAG_RECIPE))
+    two_line["flavors"]["official26"] = {
+      "implementation" => "node", "language_version" => "26",
+      "upstream" => { "version" => "26.15.1" }
+    }
+    _parsed, names = described_class.guard(two_line, "v2.8.103-2")
+    expect(names).to contain_exactly("official", "official26")
+  end
+
+  it "refuses two flavors with the same implementation and language line" do
+    collided = Marshal.load(Marshal.dump(RELEASE_TAG_RECIPE))
+    collided["flavors"]["official_dup"] = {
+      "implementation" => "node", "language_version" => "24",
+      "upstream" => { "version" => "24.24.0" }
+    }
+    expect { described_class.guard(collided, "v2.8.103-2") }
+      .to raise_error(ReleaseTag::MappingError, /BOTH flavors/)
+  end
+
   it "mints only on a recipe version move, not on a tools-pin roll" do
     old_recipe = Marshal.load(Marshal.dump(RELEASE_TAG_RECIPE))
     tools_only = Marshal.load(Marshal.dump(RELEASE_TAG_RECIPE))

@@ -2,10 +2,11 @@
 # daily monitor is the precedent, minus the patch tree (node is a
 # repacked runtime: no patches, no source roll — a bump is version +
 # digests). Daily: tools/monitor checks nodejs.org for a newer release
-# on the pinned major line and, when one exists, rewrites Tebakofile's
-# flavor sources (official dists + the unofficial-builds musl legs,
-# digests from both SHASUMS256.txt files); this workflow turns the
-# dirty tree into a PR. Never crosses major lines (the line pin is an
+# on EACH flavor's pinned major line (official = v24 LTS, official26 =
+# v26 LTS) and, when one exists, rewrites that flavor's sources
+# (official dists + the unofficial-builds musl legs, digests from both
+# SHASUMS256.txt files); this workflow turns the dirty tree into a PR.
+# Each flavor moves only within its own major line (the line pin is an
 # owner decision); never merges (the bump PR rides the lint gate and
 # merges like every other PR).
 name: release-monitor
@@ -81,8 +82,8 @@ jobs:
           body: |
             Automated pin bump by the release monitor: node **${{ fromJSON(steps.monitor.outputs.verdict).candidate }}** is the newest release on the pinned line (was ${{ fromJSON(steps.monitor.outputs.verdict).current }}).
 
-            - all flavor sources moved: the official dists, the unofficial-builds musl legs, the windows zips
+            - the flavor's own sources moved: the official dists, the unofficial-builds musl legs, the windows zips
             - digests re-pinned from both upstream SHASUMS256.txt files
-            - no major-line crossing; no other `version:` key touched (the tools pins stay)
+            - no major-line crossing (each flavor is monitored on its own pinned line); no other `version:` key touched (the tools pins stay)
 
             Merging runs the lint gate; the publish rides the factory's own release cadence (build-payload's dispatch).

@@ -10,8 +10,8 @@
 #
 # <tool-platform> is the tebako release asset platform (macos-arm64,
 # linux-gnu-x86_64, windows-ucrt64). [flavor] is the recipe's flavor key
-# (spec 28 §8's implementation axis; default "official" — the only flavor
-# this recipe ships today). --release-only emits just
+# (spec 28 §8's axis; default "official" — the v24 LTS line; official26
+# is the v26 LTS line). --release-only emits just
 # TEBAKO_RELEASE/PKG_NAME/PKG_VERSION. A tool listed in tools.sha256
 # without a pin for the requested platform is a named error, never a
 # guess (spec 00 §9).
@@ -26,8 +26,9 @@
 #
 # tebako#716's language segment of the runtime pair's name is THIS
 # feedstock's distribution identity — the flavor's `implementation`
-# ("node"; the recipe ships one flavor today, and a future distribution
-# variant slots its own segment in through its flavor block): new
+# ("node"; both LTS-line flavors carry the same distribution identity,
+# and a future distribution variant slots its own segment in through its
+# flavor block): new
 # publishes spell tebako-runtime-<line>-node-<ver>-<platform>. No era
 # gate: a re-run of an old tag checks out that tag's own pins.rb /
 # tools/build and composes that ref's names, self-consistently — the
@@ -56,8 +57,8 @@ version = release.sub(/\Av/, "")
 die "Tebakofile tools.sha256 missing" unless tools["sha256"].is_a?(Hash)
 
 # The flavor axis (spec 28 §8): the flavor key names the recipe's
-# flavors:<flavor> block (default official — the official Node.js
-# distribution is this recipe's only flavor). Positional after the
+# flavors:<flavor> block (default official — the v24 LTS line; official26
+# is the v26 LTS line). Positional after the
 # tool-platform (`pins.rb macos-arm64 official --env`), or the sole
 # positional in --release-only mode (`pins.rb --release-only official`).
 # PKG_VERSION, RUNTIME_STEM_BASE and IMPLEMENTATION follow the selected
