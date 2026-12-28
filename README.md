@@ -117,6 +117,9 @@ nothing is ever "covered by" another artifact's signature; the shard
 declares each artifact's `{keyid, asc}` block from the
 `TEBAKO_RELEASE_SIGNING_KEYID` repo variable). No shared mutable file
 exists, so all legs publish concurrently with zero rendezvous.
+Each shard's additive `capabilities` array (spec 13 §2a, tebako#1347) is
+computed for the leg: `jit` (V8), `musl` on the musl legs, and
+`windows_signed` when the sign gate armed Authenticode (spec 34 §4).
 
 There is **no monolithic `manifest.json` / `SHA256SUMS.txt` release
 asset**: both are derivable conveniences, computed consumer-side from
